@@ -1,0 +1,35 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: noventra
+      POSTGRES_USER: noventra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_demo_password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U noventra"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  web:
+    build: .
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_demo_password}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-demo-not-production}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DEMO_ACCESS_USER: ${DEMO_ACCESS_USER:-}
+      DEMO_ACCESS_PASSWORD: ${DEMO_ACCESS_PASSWORD:-}
+      DEPLOYMENT: ${DEPLOYMENT:-local}
+    command: sh -c 'python manage.py migrate && gunicorn noventra.wsgi:application --bind 0.0.0.0:8080 --timeout 120'
+    ports: ["127.0.0.1:8080:8080"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:

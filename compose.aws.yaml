@@ -1,0 +1,28 @@
+services:
+  db:
+    restart: unless-stopped
+  web:
+    environment:
+      DEPLOYMENT: aws
+      DEMO_ACCESS_USER: ${DEMO_ACCESS_USER:?Set demo username}
+      DEMO_ACCESS_PASSWORD: ${DEMO_ACCESS_PASSWORD:?Set demo password}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set Django secret}
+      ALLOWED_HOSTS: ${DEMO_DOMAIN:?Set domain},localhost,127.0.0.1
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set database password}
+  caddy:
+    image: caddy:2
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN:?Set domain}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,15 @@
+{
+  "status": "로컬 테스트 통과",
+  "tests": "58 / 58",
+  "checks": {
+    "Python 단위 테스트": "58/58 통과",
+    "JavaScript 문법": "node --check 통과",
+    "계약·서명·CSV HTTP 통합": "통과 (격리 DB)",
+    "법령·내부규정 벡터 HTTP 검색": "통과 (로컬)",
+    "PostgreSQL pgvector": "구성 및 CI 검증 코드 포함 / 실제 미실행",
+    "Playwright 브라우저": "로컬 주소 접근 정책으로 차단",
+    "Django/PostgreSQL": "패키지 설치 제한 / 실행 미검증",
+    "실제 외부 LLM·임베딩": "연결 검사 코드 포함 / API 키 필요",
+    "GitHub CI / AWS": "배포 설정 포함 / 원격 실행 미완료"
+  }
+}
