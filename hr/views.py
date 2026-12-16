@@ -1,4 +1,4 @@
-import json,mimetypes,os
+import json,mimetypes,os,logging
 from pathlib import Path
 from django.db import connection,transaction
 from django.http import JsonResponse,HttpResponse
@@ -26,3 +26,7 @@ def api(request,action):
   return JsonResponse(out,json_dumps_params={'ensure_ascii':False})
  except Error as e: return JsonResponse({'error':str(e)},status=e.status)
  except (ValueError,TypeError): return JsonResponse({'error':'Invalid JSON'},status=400)
+ except Exception:
+  logging.getLogger(__name__).exception('ERP API failed: %s',action)
+  return JsonResponse({'error':'ERP 서버 처리 실패. 서버 로그를 확인하세요.'},status=500)
+

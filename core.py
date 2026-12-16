@@ -25,7 +25,7 @@ SAMPLE='legacy_id,name,department,employment_type,email\n101,오지민,인사팀
 class Error(Exception):
  def __init__(self,msg,status=400): super().__init__(msg); self.status=status
 
-def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='microseconds')
+def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='microseconds').replace('+00:00','Z')
 def uid(): return __import__('uuid').uuid4().hex[:12].upper()
 def j(x): return json.dumps(x,ensure_ascii=False)
 def rows(db,sql,args=()):

@@ -6,7 +6,7 @@ const states={draft:'초안',review:'검토 대기',reviewed:'검토 완료',app
 const pill=s=>`<span class="pill ${esc(s)}">${esc(states[s]||s)}</span>`;
 const allow=p=>data.roles?.[role]?.permissions.includes(p), emp=id=>data.employees.find(e=>e.id===id)?.name||id;
 function toast(t){let el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',5000)}
-async function api(path,body){let r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Demo-Role':role,'X-Demo-Employee':actorId},...(body?{body:JSON.stringify(body)}:{})});let out=await r.json();if(!r.ok)throw Error(out.error||'요청 실패');return out}
+async function api(path,body){const r=await fetch('/api/'+path,{method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/json','X-Demo-Role':role,'X-Demo-Employee':actorId},...(body?{body:JSON.stringify(body)}:{})});const raw=await r.text();let out;try{out=JSON.parse(raw)}catch{throw Error(`API /${path}: HTTP ${r.status} · ${raw.trim()?'JSON이 아닌 응답':'빈 응답'} · 서버 배포 및 API 연결을 확인하세요.`)}if(!r.ok)throw Error(`HTTP ${r.status} · ${out?.error||'요청 실패'}`);if(!out||typeof out!=='object'||(path==='snapshot'&&(!Array.isArray(out.employees)||!out.roles)))throw Error(`API /${path}: 데이터 형식이 올바르지 않습니다.`);return out}
 async function refresh(){data=await api('snapshot');render()}
 const btn=(label,action,klass='')=>`<button type="button" class="${klass}" data-action="${esc(action)}">${esc(label)}</button>`;
 const input=(name,label,value='',type='text')=>`<label>${label}<input required type="${type}" name="${name}" value="${esc(value)}"></label>`;
