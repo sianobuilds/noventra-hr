@@ -138,9 +138,17 @@ def read_document(d):
  try:
   with tempfile.TemporaryDirectory() as p:
    f=Path(p)/('input.'+ext); f.write_bytes(b)
-   args=[tool,'-layout','-f','1','-l','5',str(f),'-'] if ext=='pdf' else [tool,str(f),'stdout','-l','kor+eng']
+   args=[tool,'-layout','-f','1','-l','5',str(f),'-'] if ext=='pdf' else [tool,str(f),'stdout','-l','kor+eng','--psm','6']
    r=subprocess.run(args,capture_output=True,timeout=20,check=True); text=r.stdout.decode('utf-8',errors='replace').strip()[:10000]
  except (subprocess.SubprocessError,OSError): raise Error('문서 읽기 실패. 파일 또는 OCR 한국어 언어팩을 확인하세요.')
+ if not text and ext=='pdf':
+  try:
+   from pypdf import PdfReader
+   reader=PdfReader(io.BytesIO(b))
+   text='\n'.join((page.extract_text() or '') for page in reader.pages[:5]).strip()[:10000]
+  except Exception:
+   text=''
+  if text: return text,None,'Python PDF 텍스트 추출 (pypdf 대체)'
  if not text: raise Error('텍스트가 없는 스캔 PDF입니다. PNG/JPEG로 변환해 OCR을 실행하세요.')
  return text,None,'PDF 텍스트 추출' if ext=='pdf' else '로컬 OCR'
 
